@@ -18,4 +18,3 @@ if ($Test) {
     & "$fx\csc.exe" @opts /target:winexe /out:bin\LumaDock.exe /win32manifest:app.manifest /win32icon:assets\LumaDock.ico /resource:assets\LumaDock.ico,LumaDock.ico /resource:src\Panel.xaml,Panel.xaml src\*.cs
     if ($LASTEXITCODE) { throw 'Build failed' }
 }
-

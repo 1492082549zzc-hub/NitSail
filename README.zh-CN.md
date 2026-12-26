@@ -40,4 +40,3 @@ Windows x64 需要 .NET Framework 4.8、Windows SDK 10.x 和 PowerShell。在项
 基础测试无需显示器。硬件只读测试使用 `bin\Checks.exe --read`。运行 `bin\Checks.exe --roundtrip` 会短暂改变亮度两个百分点并尝试恢复原始值。请先关闭其他自动调光软件。
 
 使用 MIT 许可证。感谢 [asdbctl](https://github.com/juliuszint/asdbctl) 项目提供 HID 协议参考，许可信息见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。本项目由社区独立开发，与 Apple 无隶属关系。
-

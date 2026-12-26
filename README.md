@@ -1,6 +1,7 @@
 # LumaDock
 
-**Hardware brightness and ambient light control for Apple Studio Display on Windows.**  
+**Hardware brightness and ambient light control for Apple Studio Display on Windows.**
+
 [简体中文](README.zh-CN.md) · [Download for Windows x64](https://github.com/1492082549zzc-hub/LumaDock/releases/latest) · [Report an issue](https://github.com/1492082549zzc-hub/LumaDock/issues)
 
 <p align="center"><img src="docs/en.png" width="370" alt="LumaDock control panel with a brightness slider, ambient light and three presets"></p>
@@ -51,4 +52,3 @@ The latter briefly changes brightness by two points and restores the original ra
 ## Credits and license
 
 MIT. Thanks to [Julius Zint's asdbctl](https://github.com/juliuszint/asdbctl) for documenting the HID feature report used here. See [THIRD-PARTY.txt](THIRD-PARTY.txt). The C# implementation uses Windows HID and WinRT directly. This is an independent community project, unaffiliated with Apple. Apple and Studio Display are trademarks of Apple Inc.
-
