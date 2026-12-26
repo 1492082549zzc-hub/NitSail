@@ -17,13 +17,13 @@ using Windows.Devices.Sensors;
 using Microsoft.Win32;
 using Forms=System.Windows.Forms;
 
-[assembly:AssemblyVersion("0.1.0.0")]
-[assembly:AssemblyProduct("LumaDock")]
+[assembly:AssemblyVersion("0.2.0.0")]
+[assembly:AssemblyProduct("NitSail")]
 
-namespace LumaDock {
+namespace NitSail {
     internal class App {
         const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
-        const string SettingsKey=@"Software\LumaDock";
+        const string SettingsKey=@"Software\NitSail";
         readonly string[] names={"MinAuto","MaxAuto","Design","Game","Night"};
         readonly int[] values={10,80,45,65,18};
         readonly string[] cn={"最低亮度","最高亮度","设计","游戏","夜间"};
@@ -63,7 +63,7 @@ namespace LumaDock {
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr handle,int id);
         [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern uint RegisterWindowMessage(string name);
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,IntPtr wp,IntPtr lp);
-        static readonly uint ShowMessage=RegisterWindowMessage("LumaDock.Show.8F8F4B09");
+        static readonly uint ShowMessage=RegisterWindowMessage("NitSail.Show.8F8F4B09");
         delegate bool Visit(IntPtr window,IntPtr state);
         [DllImport("user32.dll")] static extern bool EnumWindows(Visit callback,IntPtr state);
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint id);
@@ -71,11 +71,11 @@ namespace LumaDock {
         static void RestorePanel() {
             var title=new System.Text.StringBuilder(64);
             EnumWindows((h,state)=>{
-                if(GetWindowText(h,title,64)==0 || title.ToString()!="LumaDock") return true;
+                if(GetWindowText(h,title,64)==0 || title.ToString()!="NitSail") return true;
                 uint id;GetWindowThreadProcessId(h,out id);
                 try {
                     using(var process=System.Diagnostics.Process.GetProcessById((int)id)) {
-                        if(process.ProcessName=="LumaDock") PostMessage(h,ShowMessage,IntPtr.Zero,IntPtr.Zero);
+                        if(process.ProcessName=="NitSail") PostMessage(h,ShowMessage,IntPtr.Zero,IntPtr.Zero);
                     }
                 } catch(ArgumentException) { }
                 return true;
@@ -85,7 +85,7 @@ namespace LumaDock {
         static void Main(string[] args) {
             bool mock=args.Contains("--demo");
             bool first;
-            using(var singleton=new Mutex(true,mock?"Local\\LumaDock.Preview":"Local\\LumaDock.App",out first)) {
+            using(var singleton=new Mutex(true,mock?"Local\\NitSail.Preview":"Local\\NitSail.App",out first)) {
                 if(!first) { if(!mock) RestorePanel(); return; }
                 var application=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
                 try {
@@ -93,7 +93,7 @@ namespace LumaDock {
                     app.Start(args);
                     application.Run();
                 } catch(Exception ex) {
-                    MessageBox.Show(ex.GetBaseException().Message,"LumaDock");
+                    MessageBox.Show(ex.GetBaseException().Message,"NitSail");
                     Environment.ExitCode=1;
                 }
             }
@@ -103,8 +103,16 @@ namespace LumaDock {
             var asm=Assembly.GetExecutingAssembly();
             using(var stream=asm.GetManifestResourceStream("Panel.xaml"))
                 win=(Window)XamlReader.Load(stream);
-            using(var stream=asm.GetManifestResourceStream("LumaDock.ico"))
-                icon=new System.Drawing.Icon(stream,32,32);
+            using(var stream=asm.GetManifestResourceStream("NitSail.ico"))
+            using(var source=new System.Drawing.Icon(stream,Forms.SystemInformation.SmallIconSize))
+                icon=(System.Drawing.Icon)source.Clone();
+            using(var stream=asm.GetManifestResourceStream("NitSail.ico")) {
+                var decoder=new IconBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
+                var image=decoder.Frames.OrderByDescending(x=>x.PixelWidth).First();
+                image.Freeze();
+                win.Icon=image;
+                Part<Image>("Brand").Source=image;
+            }
             if(!demo) settings=Registry.CurrentUser.CreateSubKey(SettingsKey);
             chinese=ReadSetting("Chinese",CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="zh"?1:0)==1;
             automatic=ReadSetting("Automatic",0)==1;
@@ -115,8 +123,7 @@ namespace LumaDock {
             values[1]=Math.Max(values[0],values[1]);
             win.Closing+=(s,e)=>{ if(!quitting) { e.Cancel=true;win.Hide(); } };
             Part<Grid>("Header").MouseLeftButtonDown+=(s,e)=>{ if(e.LeftButton==System.Windows.Input.MouseButtonState.Pressed) win.DragMove(); };
-            Btn("Close").Click+=(s,e)=>Quit();
-            Btn("Min").Click+=(s,e)=>win.Hide();
+            Btn("Close").Click+=(s,e)=>win.Hide();
             Btn("Zoom").Click+=(s,e)=>{ mini=!mini; prefs=false; Layout(); };
             Btn("Prefs").Click+=(s,e)=>{ prefs=!prefs;Layout(); };
             Btn("Edit").Click+=(s,e)=>{ prefs=true;Layout(); };
@@ -137,15 +144,15 @@ namespace LumaDock {
             Auto.Checked+=changeAuto; Auto.Unchecked+=changeAuto;
             var login=Part<CheckBox>("Login");
             using(var run=Registry.CurrentUser.OpenSubKey(RunKey))
-                login.IsChecked=!demo && run!=null && (string)run.GetValue("LumaDock")==LoginCommand();
+                login.IsChecked=!demo && run!=null && (string)run.GetValue("NitSail")==LoginCommand();
             RoutedEventHandler changeLogin=(s,e)=>{
                 if(demo || updating) return;
                 try {
                     using(var run=Registry.CurrentUser.CreateSubKey(RunKey)) {
-                        if(login.IsChecked==true) run.SetValue("LumaDock",LoginCommand());
-                        else run.DeleteValue("LumaDock",false);
+                        if(login.IsChecked==true) run.SetValue("NitSail",LoginCommand());
+                        else run.DeleteValue("NitSail",false);
                     }
-                } catch { updating=true;login.IsChecked=login.IsChecked!=true;updating=false; MessageBox.Show(T("无法更改登录项","Could not update login item"),"LumaDock"); }
+                } catch { updating=true;login.IsChecked=login.IsChecked!=true;updating=false; MessageBox.Show(T("无法更改登录项","Could not update login item"),"NitSail"); }
             };
             login.Checked+=changeLogin; login.Unchecked+=changeLogin;
         }
@@ -173,8 +180,8 @@ namespace LumaDock {
             hwnd=new WindowInteropHelper(win).EnsureHandle();
             HwndSource.FromHwnd(hwnd).AddHook(Handle);
             if(!demo) {
-                tray=new Forms.NotifyIcon { Icon=icon,Text="LumaDock",Visible=true };
-                tray.MouseClick+=(s,e)=>{ if(e.Button==Forms.MouseButtons.Left) Toggle(); };
+                tray=new Forms.NotifyIcon { Icon=icon,Text="NitSail",Visible=true };
+                tray.MouseClick+=(s,e)=>{ if(e.Button==Forms.MouseButtons.Left) { if(win.IsVisible) win.Hide(); else Show(); } };
                 RegisterKeys();
             } else {
                 registered[0]=registered[1]=registered[2]=true;
@@ -234,8 +241,7 @@ namespace LumaDock {
             Text("LangText",T("界面语言","Language"));
             Btn("Lang").Content=chinese?"简体中文  ⇄":"English  ⇄";
             Btn("Edit").Content=T("编辑","Edit");
-            Btn("Close").ToolTip=T("退出 LumaDock","Quit LumaDock");
-            Btn("Min").ToolTip=T("最小化到托盘","Minimize to tray");
+            Btn("Close").ToolTip=T("隐藏到托盘","Hide in tray");
             Btn("Zoom").ToolTip=T("切换紧凑视图","Toggle compact view");
             Bar.ToolTip=T("手动调节会关闭自动模式","Manual changes turn off automatic mode");
             for(int i=0;i<5;i++) {
@@ -244,7 +250,7 @@ namespace LumaDock {
             }
             Text("Keys",registered.All(k=>k)?T("Ctrl + Alt + K  打开面板     ·     Ctrl + Alt + PgUp / PgDn  调光",
                 "Ctrl + Alt + K   Panel     ·     Ctrl + Alt + PgUp / PgDn   Brightness"):T("部分快捷键已被其他程序占用","Some keyboard shortcuts are in use"));
-            foreach(string key in new[]{"Close","Min","Zoom","Prefs"})
+            foreach(string key in new[]{"Close","Zoom","Prefs"})
                 System.Windows.Automation.AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip ?? T("设置","Settings"));
             System.Windows.Automation.AutomationProperties.SetName(Bar,Part<TextBlock>("LevelText").Text);
             System.Windows.Automation.AutomationProperties.SetName(Auto,Part<TextBlock>("AutoText").Text);
@@ -259,7 +265,7 @@ namespace LumaDock {
                 menu.Items.Add(T("打开控制面板","Show panel"),null,(s,e)=>Show());
                 menu.Items.Add(T("重新连接","Reconnect"),null,(s,e)=>{Disconnect();nextProbe=DateTime.MinValue;RegisterKeys();Render();});
                 menu.Items.Add(new Forms.ToolStripSeparator());
-                menu.Items.Add(T("退出 LumaDock","Quit LumaDock"),null,(s,e)=>Quit());
+                menu.Items.Add(T("退出 NitSail","Quit NitSail"),null,(s,e)=>Quit());
                 tray.ContextMenuStrip=menu;
                 if(old!=null) old.Dispose();
             }
@@ -270,10 +276,11 @@ namespace LumaDock {
             Part<StackPanel>("Settings").Visibility=prefs?Visibility.Visible:Visibility.Collapsed;
             foreach(string id in new[]{"Hero","Modes"})
                 Part<StackPanel>(id).Visibility=mini?Visibility.Collapsed:Visibility.Visible;
+            Btn("Zoom").Content=mini && !prefs?"\uE740":"\uE73F";
             Btn("Prefs").Content=prefs?"\uE73E":"\uE713";
             Btn("Prefs").ToolTip=prefs?T("完成","Done"):T("设置","Settings");
             System.Windows.Automation.AutomationProperties.SetName(Btn("Prefs"),(string)Btn("Prefs").ToolTip);
-            Text("Foot",prefs?"LumaDock   0.1.0":(registered[0]?T("按 Ctrl + Alt + K 显示或隐藏","Ctrl + Alt + K to show or hide"):T("点击托盘图标显示或隐藏","Click the tray icon to show or hide")));
+            Text("Foot",prefs?"NitSail   0.2.0":(registered[0]?T("按 Ctrl + Alt + K 显示或隐藏","Ctrl + Alt + K to show or hide"):T("点击托盘图标显示或隐藏","Click the tray icon to show or hide")));
             Render();
             if(win.IsVisible) Show();
         }
@@ -287,7 +294,7 @@ namespace LumaDock {
             Bar.IsEnabled=ok;
             Bar.Value=ok?goal:0;
             Auto.IsChecked=automatic;
-            Part<System.Windows.Shapes.Rectangle>("Shade").Opacity=ok?0.42*(1-goal/100.0):0.32;
+            Part<System.Windows.Shapes.Rectangle>("Shade").Opacity=ok?0.34*(1-goal/100.0):0.32;
             Text("Hint",!automatic?T("随环境光线平滑变化","Follows ambient light smoothly"):
                  lux<0?T("等待读数，保持当前亮度","Waiting for light data · holding level"):
                  T("自动范围  ","Range  ")+values[0]+"% – "+values[1]+"%");
@@ -300,7 +307,7 @@ namespace LumaDock {
                 Btn(names[i]).Background=Paint(mode==i?"#E4EFFF":"White");
                 Btn(names[i]).BorderBrush=Paint(mode==i?"#087AFF":"#10000000");
             }
-            if(tray!=null) tray.Text="LumaDock  ·  "+(ok?current+"%":Part<TextBlock>("State").Text);
+            if(tray!=null) tray.Text="NitSail  ·  "+(ok?current+"%":Part<TextBlock>("State").Text);
             updating=false;
         }
         void Manual(int n,int preset) {
@@ -344,7 +351,7 @@ namespace LumaDock {
                     await Task.Run(()=>active.WriteRaw(Logic.Raw(n)));
                     if(epoch!=deviceEpoch) return;
                     current=n;nextRead=now.AddSeconds(1);nextWrite=now.AddMilliseconds(100);
-                    if(tray!=null) tray.Text="LumaDock  ·  "+current+"%";
+                    if(tray!=null) tray.Text="NitSail  ·  "+current+"%";
                 }
                 if(now>=nextRead && current==goal) {
                     int ticket=revision;

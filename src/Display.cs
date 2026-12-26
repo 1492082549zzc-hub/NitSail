@@ -7,7 +7,7 @@ using Windows.Devices.Enumeration;
 using Windows.Devices.Sensors;
 using System.Threading.Tasks;
 
-namespace LumaDock {
+namespace NitSail {
     // See the hardware notes in README. Only Studio Display interface 07
     // supports this packet. Never select a monitor by enumeration order.
     internal sealed class Display {

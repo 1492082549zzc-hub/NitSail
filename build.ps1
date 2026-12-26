@@ -15,6 +15,6 @@ if ($Test) {
     & .\bin\Checks.exe
     if ($LASTEXITCODE) { throw 'Validation failed' }
 } else {
-    & "$fx\csc.exe" @opts /target:winexe /out:bin\LumaDock.exe /win32manifest:app.manifest /win32icon:assets\LumaDock.ico /resource:assets\LumaDock.ico,LumaDock.ico /resource:src\Panel.xaml,Panel.xaml src\*.cs
+    & "$fx\csc.exe" @opts /target:winexe /out:bin\NitSail.exe /win32manifest:app.manifest /win32icon:assets\NitSail.ico /resource:assets\NitSail.ico,NitSail.ico /resource:src\Panel.xaml,Panel.xaml src\*.cs
     if ($LASTEXITCODE) { throw 'Build failed' }
 }

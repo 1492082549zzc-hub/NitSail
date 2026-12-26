@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using LumaDock;
+using NitSail;
 class Checks {
     static void Check(bool ok) { if(!ok) throw new Exception("Invariant failed"); }
     static void Main(string[] args) {

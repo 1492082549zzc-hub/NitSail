@@ -1,5 +1,5 @@
 using System;
-namespace LumaDock {
+namespace NitSail {
     public static class Logic {
         public static int Clamp(int x,int lo,int hi) { return Math.Min(hi,Math.Max(lo,x)); }
         public static int Raw(int percent) { return 400+596*Clamp(percent,0,100); }
